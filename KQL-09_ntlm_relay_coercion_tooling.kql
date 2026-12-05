@@ -1,0 +1,10 @@
+// KQL-09: NTLM relay, coercion and AD CS abuse tooling run from Linux
+// ATT&CK T1557.001, T1187, T1649 | Data: DeviceProcessEvents
+// Why: In the government case, WebLogic-origin execution led to authentication relay and a
+//      network logon from the relay host using a domain-controller machine account.
+DeviceProcessEvents
+| where Timestamp > ago(30d)
+| where ProcessCommandLine has_any ("ntlmrelayx", "petitpotam", "printerbug", "dfscoerce", "coercer",
+                                    "certipy", "responder", "krbrelayx", "/certsrv/", "addcomputer.py")
+| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName
+| order by Timestamp asc

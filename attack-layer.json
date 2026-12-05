@@ -1,0 +1,224 @@
+{
+  "name": "CyberStrikeAI ISP intrusion (Microsoft, 1 Dec 2026)",
+  "versions": {
+    "attack": "20",
+    "navigator": "5.1.0",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Techniques Microsoft reported for the CyberStrikeAI-linked ISP intrusion and related cases. Score 2 = detection rule in this repo, 1 = hunting checklist only.",
+  "filters": {
+    "platforms": [
+      "Linux"
+    ]
+  },
+  "sorting": 0,
+  "layout": {
+    "layout": "side",
+    "showName": true,
+    "showID": true
+  },
+  "hideDisabled": false,
+  "techniques": [
+    {
+      "techniqueID": "T1190",
+      "tactic": "initial-access",
+      "score": 2,
+      "comment": "KQL-02, SIG-01",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1059.004",
+      "tactic": "execution",
+      "score": 2,
+      "comment": "KQL-02, SIG-01",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1505.003",
+      "tactic": "persistence",
+      "score": 2,
+      "comment": "KQL-06; triage script",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1098.004",
+      "tactic": "persistence",
+      "score": 2,
+      "comment": "KQL-05",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1053.003",
+      "tactic": "persistence",
+      "score": 2,
+      "comment": "KQL-05; triage script",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1548.003",
+      "tactic": "privilege-escalation",
+      "score": 2,
+      "comment": "KQL-04, SIG-02",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1068",
+      "tactic": "privilege-escalation",
+      "score": 2,
+      "comment": "KQL-04, SIG-02",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1070.004",
+      "tactic": "defense-evasion",
+      "score": 1,
+      "comment": "Hunting checklist",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1518.001",
+      "tactic": "discovery",
+      "score": 1,
+      "comment": "Hunting checklist",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1552.001",
+      "tactic": "credential-access",
+      "score": 2,
+      "comment": "KQL-03, SIG-03",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1552.004",
+      "tactic": "credential-access",
+      "score": 2,
+      "comment": "KQL-03, SIG-03",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1003.008",
+      "tactic": "credential-access",
+      "score": 2,
+      "comment": "KQL-03",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1187",
+      "tactic": "credential-access",
+      "score": 2,
+      "comment": "KQL-09, SIG-05",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1557.001",
+      "tactic": "credential-access",
+      "score": 2,
+      "comment": "KQL-09, SIG-05",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1649",
+      "tactic": "credential-access",
+      "score": 2,
+      "comment": "KQL-09, SIG-05",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1082",
+      "tactic": "discovery",
+      "score": 2,
+      "comment": "SIG-01",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1083",
+      "tactic": "discovery",
+      "score": 1,
+      "comment": "Hunting checklist",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1046",
+      "tactic": "discovery",
+      "score": 2,
+      "comment": "KQL-10",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1021.004",
+      "tactic": "lateral-movement",
+      "score": 1,
+      "comment": "Hunting checklist",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1570",
+      "tactic": "lateral-movement",
+      "score": 2,
+      "comment": "KQL-06",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1005",
+      "tactic": "collection",
+      "score": 1,
+      "comment": "DB audit hunts",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1213",
+      "tactic": "collection",
+      "score": 1,
+      "comment": "DB audit hunts",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1090.001",
+      "tactic": "command-and-control",
+      "score": 2,
+      "comment": "KQL-07",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1105",
+      "tactic": "command-and-control",
+      "score": 2,
+      "comment": "KQL-01",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1041",
+      "tactic": "exfiltration",
+      "score": 1,
+      "comment": "Hunting checklist",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1567.004",
+      "tactic": "exfiltration",
+      "score": 2,
+      "comment": "KQL-08, SIG-04",
+      "enabled": true
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#ffe766",
+      "#8ec843"
+    ],
+    "minValue": 0,
+    "maxValue": 2
+  },
+  "legendItems": [
+    {
+      "label": "Detection rule",
+      "color": "#8ec843"
+    },
+    {
+      "label": "Hunting checklist",
+      "color": "#ffe766"
+    }
+  ]
+}

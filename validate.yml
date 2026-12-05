@@ -1,0 +1,24 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install pytest pysigma-backend-kusto pysigma-backend-splunk
+      - name: Shell syntax
+        run: bash -n scripts/linux_triage.sh
+      - name: Unit tests
+        run: pytest -q tests
+      - name: Validate and convert Sigma rules
+        run: python scripts/convert_sigma.py
+      - name: Validate ATT&CK layer JSON
+        run: python -m json.tool mitre/attack-layer.json > /dev/null

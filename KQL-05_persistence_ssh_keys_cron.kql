@@ -1,0 +1,19 @@
+// KQL-05: SSH key and crontab changes on application servers
+// ATT&CK T1098.004, T1053.003 | Data: DeviceFileEvents, DeviceProcessEvents
+// Why: Persistence in the ISP case: authorized_keys changes, crontab edits, a beacon script.
+DeviceFileEvents
+| where Timestamp > ago(30d)
+| where ActionType in ("FileCreated", "FileModified")
+| where FolderPath has_any ("/.ssh/authorized_keys", "/etc/cron", "/var/spool/cron")
+| project Timestamp, DeviceName, ActionType, FolderPath, FileName,
+          InitiatingProcessFileName, InitiatingProcessCommandLine, InitiatingProcessAccountName
+| union (
+    DeviceProcessEvents
+    | where Timestamp > ago(30d)
+    | where (FileName == "crontab" and ProcessCommandLine !has "-l")
+         or ProcessCommandLine has_all (">>", "authorized_keys")
+    | project Timestamp, DeviceName, ActionType = "Process", FolderPath, FileName,
+              InitiatingProcessFileName, InitiatingProcessCommandLine = ProcessCommandLine,
+              InitiatingProcessAccountName = AccountName
+)
+| order by Timestamp asc

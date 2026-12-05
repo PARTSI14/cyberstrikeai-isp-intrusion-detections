@@ -1,0 +1,15 @@
+// KQL-06: New PHP/JSP files written into web roots or upload folders
+// ATT&CK T1505.003, T1570 | Data: DeviceFileEvents
+// Why: PHP shells on three peers within 13 minutes, JSP command endpoints, "zz"-prefixed
+//      PHP implants, implants in several upload locations.
+let WebRoots = dynamic(["/var/www", "/srv/www", "/usr/share/nginx", "/opt/tomcat", "/var/lib/tomcat", "/upload", "/uploads", "/wp-content"]);
+DeviceFileEvents
+| where Timestamp > ago(30d)
+| where ActionType in ("FileCreated", "FileRenamed", "FileModified")
+| where FileName endswith ".php" or FileName endswith ".phtml" or FileName endswith ".jsp" or FileName endswith ".jspx"
+| where FolderPath has_any (WebRoots)
+| extend ZZPrefix = FileName startswith "zz"
+| extend WrittenByWebProcess = InitiatingProcessFileName has_any ("php", "java", "node", "httpd", "apache2", "nginx")
+| project Timestamp, DeviceName, FolderPath, FileName, SHA256, ZZPrefix, WrittenByWebProcess,
+          InitiatingProcessFileName, InitiatingProcessAccountName
+| order by ZZPrefix desc, WrittenByWebProcess desc, Timestamp desc

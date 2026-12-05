@@ -1,0 +1,46 @@
+title: Linux Web Runtime Spawns Shell Running Host Reconnaissance
+id: 3c1a7e52-9b4d-4f0e-a6c2-8d5e1f2b7a01
+status: experimental
+description: |
+  Detects a shell launched by a PHP, Java or Node web runtime that runs host
+  reconnaissance commands (id, uname, ulimit, whoami). In the December 2026 CyberStrikeAI
+  ISP intrusion, the first commands established account, kernel and PHP context.
+references:
+  - https://www.microsoft.com/en-us/security/blog/2026/12/01/threat-actors-use-ai-assisted-framework-to-target-linux-systems-cyberstrike/
+author: Stelios Partsinevelos
+date: 2026-12-05
+tags:
+  - attack.execution
+  - attack.t1059.004
+  - attack.discovery
+  - attack.t1082
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '/php'
+      - '/php-fpm'
+      - '/php-cgi'
+      - '/java'
+      - '/node'
+      - '/httpd'
+      - '/apache2'
+  selection_shell:
+    Image|endswith:
+      - '/sh'
+      - '/bash'
+      - '/dash'
+  selection_recon:
+    CommandLine|contains:
+      - 'uname -a'
+      - 'ulimit'
+      - 'whoami'
+      - 'id;'
+      - 'disable_functions'
+      - 'cat /etc/os-release'
+  condition: all of selection_*
+falsepositives:
+  - Web applications that legitimately shell out for system information. Baseline per host.
+level: high

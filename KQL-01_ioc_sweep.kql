@@ -1,0 +1,20 @@
+// KQL-01: IOC sweep - CyberStrikeAI ISP intrusion (Microsoft, 1 Dec 2026)
+// Data: Microsoft Defender XDR advanced hunting
+// IOCs age fast. Use this for a retro-hunt, then rely on the behaviour rules (KQL-02 onwards).
+let IOC_IPs = dynamic(["2.26.80.51", "78.47.123.137"]);
+let IOC_Domains = dynamic(["internet-money.xyz"]);
+let IOC_Hashes = dynamic(["9c70b61a4c0da2dd6d8c998a52c7b60c9d4005e2e36e658e94af9f18fb4f13f1"]);
+union
+    (DeviceNetworkEvents
+     | where RemoteIP in (IOC_IPs) or RemoteUrl has_any (IOC_Domains)
+     | project Timestamp, DeviceName, Hit = coalesce(RemoteUrl, RemoteIP), Source = "Network",
+               InitiatingProcessFileName, InitiatingProcessCommandLine),
+    (DeviceFileEvents
+     | where SHA256 in (IOC_Hashes)
+     | project Timestamp, DeviceName, Hit = strcat(FolderPath, " (", SHA256, ")"), Source = "File",
+               InitiatingProcessFileName, InitiatingProcessCommandLine),
+    (DeviceProcessEvents
+     | where SHA256 in (IOC_Hashes) or ProcessCommandLine has_any (IOC_IPs) or ProcessCommandLine has_any (IOC_Domains)
+     | project Timestamp, DeviceName, Hit = ProcessCommandLine, Source = "Process",
+               InitiatingProcessFileName, InitiatingProcessCommandLine)
+| order by Timestamp asc

@@ -1,0 +1,15 @@
+// KQL-10: Same tool retried with small parameter changes (adaptive retries)
+// ATT&CK T1046, T1059 | Data: DeviceProcessEvents
+// Why: Microsoft saw the Oracle listener probe edited (offset 26 -> 28 bytes, timeout 6 -> 8 s),
+//      DB accounts and service names swapped after failures, and a DB client rewritten repeatedly.
+//      Signal: one script or binary run many times in minutes with changing arguments.
+DeviceProcessEvents
+| where Timestamp > ago(7d)
+| where InitiatingProcessAccountName in~ ("www-data", "apache", "nginx", "tomcat", "node", "nobody")
+     or InitiatingProcessFileName has_any ("php", "java", "node")
+| extend Tool = tostring(split(ProcessCommandLine, " ")[iff(FileName in~ ("python", "python3", "perl", "php", "bash", "sh"), 1, 0)])
+| summarize Runs = count(), Variants = dcount(ProcessCommandLine), Examples = make_set(ProcessCommandLine, 10),
+            FirstRun = min(Timestamp), LastRun = max(Timestamp)
+    by DeviceName, Tool, bin(Timestamp, 10m)
+| where Runs >= 4 and Variants >= 3
+| order by Variants desc

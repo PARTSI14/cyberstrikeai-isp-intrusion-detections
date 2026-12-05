@@ -1,0 +1,31 @@
+// KQL-07: Server becomes an internal relay (new listener + peers connecting to it)
+// ATT&CK T1090.001 | Data: DeviceNetworkEvents, DeviceNetworkInfo
+// Why: When peers could not reach the internet, the operator turned another peer into a
+//      relay and pointed native payloads at local listeners.
+// Tune: Exclude real proxies and load balancers via KnownRelays.
+let KnownRelays = dynamic(["proxy01", "lb01"]);
+let DeviceIPs =
+    DeviceNetworkInfo
+    | where Timestamp > ago(7d)
+    | mv-expand IP = parse_json(IPAddresses)
+    | extend IP = tostring(IP.IPAddress)
+    | where isnotempty(IP)
+    | distinct DeviceName, IP;
+let Listeners =
+    DeviceNetworkEvents
+    | where Timestamp > ago(7d)
+    | where ActionType == "ListeningConnectionCreated"
+    | where DeviceName !in~ (KnownRelays)
+    | where LocalPort > 1024
+    | summarize ListenStart = min(Timestamp), ListenProc = take_any(InitiatingProcessFileName)
+        by RelayHost = DeviceName, LocalPort
+    | join kind=inner DeviceIPs on $left.RelayHost == $right.DeviceName
+    | project RelayHost, RelayIP = IP, LocalPort, ListenStart, ListenProc;
+DeviceNetworkEvents
+| where Timestamp > ago(7d)
+| where ActionType == "ConnectionSuccess"
+| join kind=inner Listeners on $left.RemoteIP == $right.RelayIP, $left.RemotePort == $right.LocalPort
+| where Timestamp >= ListenStart and DeviceName != RelayHost
+| summarize Clients = dcount(DeviceName), ClientHosts = make_set(DeviceName, 20), FirstClient = min(Timestamp)
+    by RelayHost, LocalPort, ListenProc, ListenStart
+| order by ListenStart desc

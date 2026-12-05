@@ -1,0 +1,23 @@
+// KQL-08: Linux servers posting data to public webhook / notification services
+// ATT&CK T1567.004 | Data: DeviceNetworkEvents, DeviceProcessEvents, DeviceInfo
+// Why: Retail and ISP cases sent output to public webhook and notification services.
+let LinuxServers = DeviceInfo | where OSPlatform == "Linux" | distinct DeviceId;
+let WebhookDomains = dynamic(["ntfy.sh", "webhook.site", "hooks.slack.com", "discord.com/api/webhooks",
+                              "api.telegram.org", "pipedream.net", "requestbin", "ngrok", "trycloudflare.com"]);
+DeviceNetworkEvents
+| where Timestamp > ago(30d)
+| where DeviceId in (LinuxServers)
+| where RemoteUrl has_any (WebhookDomains)
+| project Timestamp, DeviceName, RemoteUrl, RemoteIP, RemotePort,
+          InitiatingProcessFileName, InitiatingProcessCommandLine
+| union (
+    DeviceProcessEvents
+    | where Timestamp > ago(30d)
+    | where DeviceId in (LinuxServers)
+    | where FileName in~ ("curl", "wget")
+    | where ProcessCommandLine has_any (WebhookDomains)
+    | where ProcessCommandLine has_any ("--data-binary", "-d @", "-F ", "--upload-file", "-T ", "--post-file")
+    | project Timestamp, DeviceName, RemoteUrl = "", RemoteIP = "", RemotePort = int(null),
+              InitiatingProcessFileName = FileName, InitiatingProcessCommandLine = ProcessCommandLine
+)
+| order by Timestamp desc

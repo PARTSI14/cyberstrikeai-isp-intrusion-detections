@@ -1,0 +1,41 @@
+title: File Upload to Public Webhook or Notification Service via curl or wget
+id: 5a9d2c47-8b1e-4f6a-a3d5-6c8e0f2b4d04
+status: experimental
+description: |
+  Detects curl or wget uploading data to public webhook and notification services.
+  Used for exfiltration in the CyberStrikeAI-linked retail and ISP intrusions (T1567.004).
+references:
+  - https://www.microsoft.com/en-us/security/blog/2026/12/01/threat-actors-use-ai-assisted-framework-to-target-linux-systems-cyberstrike/
+author: Stelios Partsinevelos
+date: 2026-12-05
+tags:
+  - attack.exfiltration
+  - attack.t1567.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_tool:
+    Image|endswith:
+      - '/curl'
+      - '/wget'
+  selection_service:
+    CommandLine|contains:
+      - 'ntfy.sh'
+      - 'webhook.site'
+      - 'hooks.slack.com'
+      - 'discord.com/api/webhooks'
+      - 'api.telegram.org'
+      - 'pipedream.net'
+  selection_upload:
+    CommandLine|contains:
+      - '--data-binary'
+      - '-d @'
+      - '-F '
+      - '--upload-file'
+      - '-T '
+      - '--post-file'
+  condition: all of selection_*
+falsepositives:
+  - Monitoring scripts that post alerts to Slack or Telegram. Allowlist them.
+level: high

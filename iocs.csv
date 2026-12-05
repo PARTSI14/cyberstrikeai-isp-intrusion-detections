@@ -1,0 +1,5 @@
+type,value_defanged,value,description,source
+ipv4,2[.]26[.]80[.]51,2.26.80.51,CyberStrikeAI console contact (ISP intrusion),Microsoft Threat Intelligence 2026-12-01
+domain,internet-money[.]xyz,internet-money.xyz,Associated with the console IP,Microsoft Threat Intelligence 2026-12-01
+ipv4,78[.]47[.]123[.]137,78.47.123.137,Executable downloads; connectivity tests; relay destination,Microsoft Threat Intelligence 2026-12-01
+sha256,9c70b61a4c0da2dd6d8c998a52c7b60c9d4005e2e36e658e94af9f18fb4f13f1,9c70b61a4c0da2dd6d8c998a52c7b60c9d4005e2e36e658e94af9f18fb4f13f1,PHP web shell,Microsoft Threat Intelligence 2026-12-01

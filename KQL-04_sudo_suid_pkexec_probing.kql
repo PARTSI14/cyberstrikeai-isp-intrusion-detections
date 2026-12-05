@@ -1,0 +1,17 @@
+// KQL-04: Privilege-escalation probing from a service account
+// ATT&CK T1548.003, T1068 | Data: DeviceProcessEvents
+// Why: The operator ran sudo -n -l, sudoedit probes, pkexec checks and SUID searches.
+//      Several of these within minutes from a web service account is not admin work.
+let ServiceAccounts = dynamic(["www-data", "apache", "nginx", "tomcat", "nobody", "node", "php-fpm"]);
+DeviceProcessEvents
+| where Timestamp > ago(7d)
+| where AccountName in~ (ServiceAccounts)
+| where (FileName == "sudo" and ProcessCommandLine has_all ("-n", "-l"))
+     or FileName in~ ("sudoedit", "pkexec")
+     or (FileName == "find" and ProcessCommandLine has_any ("-perm -4000", "-perm -u=s", "-perm /4000"))
+     or (FileName == "getcap" and ProcessCommandLine has "-r")
+| summarize Checks = dcount(ProcessCommandLine), Commands = make_set(ProcessCommandLine, 20),
+            FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by DeviceName, AccountName, bin(Timestamp, 15m)
+| where Checks >= 2
+| order by FirstSeen asc

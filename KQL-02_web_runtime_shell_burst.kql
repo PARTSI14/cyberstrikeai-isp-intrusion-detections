@@ -1,0 +1,20 @@
+// KQL-02: Web/app runtime spawning a burst of distinct shell commands
+// ATT&CK T1190, T1059.004, T1505.003 | Data: DeviceProcessEvents (Defender for Endpoint on Linux)
+// Why: AI-assisted operators run many short, different commands in minutes from the
+//      compromised app process. Humans and normal apps rarely do this.
+// Tune: Threshold and BinSize. Exclude known deploy/monitoring scripts.
+let Runtimes = dynamic(["php", "php-fpm", "php-cgi", "java", "node", "httpd", "apache2", "nginx"]);
+let Shells = dynamic(["sh", "bash", "dash", "zsh"]);
+let BinSize = 5m;
+let Threshold = 15;
+DeviceProcessEvents
+| where Timestamp > ago(7d)
+| where InitiatingProcessFileName has_any (Runtimes)
+     or (InitiatingProcessFileName in~ (Shells) and InitiatingProcessParentFileName has_any (Runtimes))
+| extend Runtime = iff(InitiatingProcessFileName has_any (Runtimes), InitiatingProcessFileName, InitiatingProcessParentFileName)
+| summarize DistinctCommands = dcount(ProcessCommandLine),
+            Sample = make_set(ProcessCommandLine, 25),
+            Accounts = make_set(AccountName, 5)
+    by DeviceName, Runtime, bin(Timestamp, BinSize)
+| where DistinctCommands >= Threshold
+| order by DistinctCommands desc
