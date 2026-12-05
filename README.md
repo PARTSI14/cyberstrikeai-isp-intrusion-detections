@@ -2,6 +2,10 @@
 
 Detection engineering and incident analysis for the **AI-assisted Linux intrusion at an internet service provider** that Microsoft Threat Intelligence published on **1 December 2026**. The attacker went from first command to reading subscriber records in about **7 minutes**, and planted web shells on three more servers within **13 minutes**.
 
+<p align="center">
+  <img src="assets/cyberstrikeai-isp-intrusion.png" width="540" alt="7 minutes to customer data: timeline of the AI-assisted ISP intrusion (T+0 PHP app exploited, T+7m subscriber records queried, T+13m web shells on three peers, later privilege probing, persistence and an internal relay)">
+</p>
+
 This repository turns that report into:
 
 - an **incident analysis** written in incident-report order (NIST SP 800-61),
