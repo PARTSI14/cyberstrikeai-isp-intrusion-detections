@@ -100,6 +100,7 @@ AI-assisted offensive frameworks are a thread across several of my projects. The
 - [hellenic-mfa-vapor-panda-detections](https://github.com/PARTSI14/hellenic-mfa-vapor-panda-detections): VAPOR PANDA / ARTEX campaign and the Greek Ministry of Foreign Affairs (Windows, VPN, mail server)
 - [eu-commission-ai-cyberattack-2026](https://github.com/PARTSI14/eu-commission-ai-cyberattack-2026): threat-intelligence assessment of the AI-assisted campaign against the European Commission
 - [php2shell-detection-engineering](https://github.com/PARTSI14/php2shell-detection-engineering): PHP web shell detection on Linux
+- [greek-gsis-taxisnet-cyberattack-2026](https://github.com/PARTSI14/greek-gsis-taxisnet-cyberattack-2026): December 2026 attack on Greek GSIS infrastructure (Taxisnet, myAADE), Java4Shell and credential stuffing
 
 This repository adds the **Linux application-server** angle: web runtimes, credential files, peer upload handlers and internal relays.
 
